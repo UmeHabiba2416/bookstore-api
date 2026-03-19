@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bookstore</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --ink:       #1a1612;
+      --paper:     #f5f0e8;
+      --cream:     #ede7d9;
+      --warm:      #c9a96e;
+      --accent:    #b05c2f;
+      --muted:     #7a6f62;
+      --success:   #3a7d5c;
+      --danger:    #b03030;
+      --card:      #faf7f2;
+      --border:    #ddd5c5;
+      --shadow:    0 2px 16px rgba(26,22,18,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--warm);
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      letter-spacing: 0.02em;
+    }
+    header h1 span { color: var(--warm); }
+    #status-dot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--cream);
+      opacity: 0.7;
+    }
+    #status-dot::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #888;
+      transition: background 0.4s;
+    }
+    #status-dot.online::before { background: #5cb85c; }
+    #status-dot.offline::before { background: var(--danger); }
+
+    /* ── Layout ── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* ── Panel / Card ── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-header {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 14px 20px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .panel-header .icon { font-size: 1rem; }
+    .panel-body { padding: 20px; }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--warm);
+      box-shadow: 0 0 0 3px rgba(201,169,110,0.15);
+    }
+    input::placeholder { color: #bbb; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+    }
+    .btn-primary:hover { background: #963d18; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 5px;
+    }
+    .btn-edit { background: var(--warm); color: #fff; }
+    .btn-edit:hover { background: #b08040; }
+    .btn-delete { background: var(--danger); color: #fff; }
+    .btn-delete:hover { background: #8a2020; }
+    .btn-cancel { background: var(--cream); color: var(--ink); border: 1px solid var(--border); }
+    .btn-cancel:hover { background: var(--border); }
+    .btn-search { background: var(--ink); color: var(--paper); }
+    .btn-search:hover { background: #2e2820; }
+
+    /* ── Search bar ── */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .search-row input { flex: 1; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      z-index: 999;
+      max-width: 320px;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.success { background: var(--success); }
+    #toast.error   { background: var(--danger); }
+
+    /* ── Book list ── */
+    #books-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .book-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: box-shadow 0.2s, transform 0.2s;
+      animation: slideIn 0.3s ease both;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .book-card:hover { box-shadow: 0 4px 20px rgba(26,22,18,0.1); transform: translateY(-1px); }
+
+    .book-spine {
+      width: 6px;
+      min-height: 60px;
+      border-radius: 3px;
+      background: var(--warm);
+      flex-shrink: 0;
+    }
+    .book-info { flex: 1; min-width: 0; }
+    .book-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .book-author { font-size: 13px; color: var(--muted); margin: 3px 0 8px; }
+    .book-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--cream);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .tag.price { background: #f0f8f0; color: var(--success); border-color: #c5e0d0; }
+    .book-actions { display: flex; gap: 6px; flex-shrink: 0; margin-top: 4px; }
+
+    /* ── Empty / Loading ── */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+    .empty-state .big { font-size: 2.5rem; margin-bottom: 10px; }
+    .empty-state p { font-size: 14px; }
+
+    .loading {
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .stats-bar span { font-size: 13px; color: var(--muted); }
+    #book-count { font-weight: 500; color: var(--ink); }
+
+    /* ── Modal (edit) ── */
+    #modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(26,22,18,0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    #modal-overlay.open { display: flex; }
+    #modal {
+      background: var(--card);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      margin: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      animation: modalIn 0.25s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-header {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 16px 20px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+    }
+    .modal-body { padding: 20px; }
+    .modal-footer {
+      padding: 14px 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 720px) {
+      main { grid-template-columns: 1fr; }
+      header { padding: 18px 20px; }
+      header h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Book<span>store</span></h1>
+  <div id="status-dot">Connecting...</div>
+</header>
+
+<main>
+  <!-- ── Add Book Panel ── -->
+  <aside>
+    <div class="panel">
+      <div class="panel-header"><span class="icon">✏️</span> Add New Book</div>
+      <div class="panel-body">
+        <form id="add-form">
+          <div class="form-group">
+            <label>Title *</label>
+            <input type="text" id="title" placeholder="e.g. Atomic Habits" required />
+          </div>
+          <div class="form-group">
+            <label>Author *</label>
+            <input type="text" id="author" placeholder="e.g. James Clear" required />
+          </div>
+          <div class="form-group">
+            <label>Price (USD) *</label>
+            <input type="number" id="price" placeholder="e.g. 19.99" min="0" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label>ISBN *</label>
+            <input type="text" id="isbn" placeholder="e.g. 9780735211292" required />
+          </div>
+          <div class="form-group">
+            <label>Published Date</label>
+            <input type="date" id="publishedDate" />
+          </div>
+          <button type="submit" class="btn btn-primary">+ Add Book</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Books List Panel ── -->
+  <section>
+    <div class="panel">
+      <div class="panel-header"><span class="icon">📖</span> All Books</div>
+      <div class="panel-body">
+        <div class="search-row">
+          <input type="text" id="search-input" placeholder="Search by author name…" />
+          <button class="btn btn-search btn-sm" onclick="loadBooks()">Search</button>
+          <button class="btn btn-cancel btn-sm" onclick="clearSearch()">Clear</button>
+        </div>
+        <div class="stats-bar">
+          <span>Total: <span id="book-count">—</span> books</span>
+        </div>
+        <div id="books-list">
+          <div class="loading">Loading books…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ── Edit Modal ── -->
+<div id="modal-overlay">
+  <div id="modal">
+    <div class="modal-header">✏️ Edit Book</div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id" />
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" id="edit-title" />
+      </div>
+      <div class="form-group">
+        <label>Author</label>
+        <input type="text" id="edit-author" />
+      </div>
+      <div class="form-group">
+        <label>Price (USD)</label>
+        <input type="number" id="edit-price" min="0" step="0.01" />
+      </div>
+      <div class="form-group">
+        <label>ISBN</label>
+        <input type="text" id="edit-isbn" />
+      </div>
+      <div class="form-group">
+        <label>Published Date</label>
+        <input type="date" id="edit-publishedDate" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" style="width:auto;padding:10px 24px" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ── -->
+<div id="toast"></div>
+
+<script>
+  const API = 'http://localhost:5000/api/books';
+
+  // ── Toast ──────────────────────────────────────────────────────────────────
+  function toast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `show ${type}`;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.className = '', 3000);
+  }
+
+  // ── Status dot ─────────────────────────────────────────────────────────────
+  async function checkStatus() {
+    const dot = document.getElementById('status-dot');
+    try {
+      const res = await fetch('http://localhost:5000/health');
+      if (res.ok) {
+        dot.textContent = 'API Online';
+        dot.className = 'online';
+      } else throw new Error();
+    } catch {
+      dot.textContent = 'API Offline';
+      dot.className = 'offline';
+    }
+  }
+
+  // ── Load all books ─────────────────────────────────────────────────────────
+  async function loadBooks() {
+    const list = document.getElementById('books-list');
+    list.innerHTML = '<div class="loading">Loading…</div>';
+
+    const author = document.getElementById('search-input').value.trim();
+    const url = author ? `${API}?author=${encodeURIComponent(author)}` : API;
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      document.getElementById('book-count').textContent = data.total ?? 0;
+
+      if (!data.data || data.data.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="big">📭</div>
+            <p>No books found. Add one using the form!</p>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      data.data.forEach(book => {
+        const date = book.publishedDate
+          ? new Date(book.publishedDate).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' })
+          : '—';
+        const card = document.createElement('div');
+        card.className = 'book-card';
+        card.innerHTML = `
+          <div class="book-spine"></div>
+          <div class="book-info">
+            <div class="book-title" title="${esc(book.title)}">${esc(book.title)}</div>
+            <div class="book-author">by ${esc(book.author)}</div>
+            <div class="book-meta">
+              <span class="tag price">$${Number(book.price).toFixed(2)}</span>
+              <span class="tag">ISBN: ${esc(book.isbn)}</span>
+              <span class="tag">${date}</span>
+            </div>
+          </div>
+          <div class="book-actions">
+            <button class="btn btn-edit btn-sm" onclick="openEdit(${JSON.stringify(book).replace(/"/g,'&quot;')})">Edit</button>
+            <button class="btn btn-delete btn-sm" onclick="deleteBook('${book._id}', '${esc(book.title)}')">Delete</button>
+          </div>`;
+        list.appendChild(card);
+      });
+    } catch (err) {
+      list.innerHTML = `<div class="empty-state"><div class="big">⚠️</div><p>Could not connect to API.<br/>Make sure the server is running.</p></div>`;
+    }
+  }
+
+  function clearSearch() {
+    document.getElementById('search-input').value = '';
+    loadBooks();
+  }
+
+  // ── Add book ───────────────────────────────────────────────────────────────
+  document.getElementById('add-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = {
+      title:         document.getElementById('title').value.trim(),
+      author:        document.getElementById('author').value.trim(),
+      price:         parseFloat(document.getElementById('price').value),
+      isbn:          document.getElementById('isbn').value.trim(),
+      publishedDate: document.getElementById('publishedDate').value || undefined,
+    };
+    try {
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast(`"${body.title}" added successfully!`);
+        e.target.reset();
+        loadBooks();
+      } else {
+        const msg = data.errors ? data.errors.map(e => e.msg).join(', ') : data.message;
+        toast(msg, 'error');
+      }
+    } catch {
+      toast('Could not reach the API server.', 'error');
+    }
+  });
+
+  // ── Delete ─────────────────────────────────────────────────────────────────
+  async function deleteBook(id, title) {
+    if (!confirm(`Delete "${title}"?`)) return;
+    try {
+      const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok) {
+        toast(`"${title}" deleted.`);
+        loadBooks();
+      } else {
+        toast(data.message, 'error');
+      }
+    } catch {
+      toast('Delete failed.', 'error');
+    }
+  }
+
+  // ── Edit modal ─────────────────────────────────────────────────────────────
+  function openEdit(book) {
+    document.getElementById('edit-id').value = book._id;
+    document.getElementById('edit-title').value = book.title;
+    document.getElementById('edit-author').value = book.author;
+    document.getElementById('edit-price').value = book.price;
+    document.getElementById('edit-isbn').value = book.isbn;
+    document.getElementById('edit-publishedDate').value = book.publishedDate
+      ? book.publishedDate.slice(0, 10) : '';
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+
+  document.getElementById('modal-overlay').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  async function saveEdit() {
+    const id = document.getElementById('edit-id').value;
+    const body = {
+      title:         document.getElementById('edit-title').value.trim(),
+      author:        document.getElementById('edit-author').value.trim(),
+      price:         parseFloat(document.getElementById('edit-price').value),
+      isbn:          document.getElementById('edit-isbn').value.trim(),
+      publishedDate: document.getElementById('edit-publishedDate').value || undefined,
+    };
+    try {
+      const res = await fetch(`${API}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast(`"${body.title}" updated!`);
+        closeModal();
+        loadBooks();
+      } else {
+        const msg = data.errors ? data.errors.map(e => e.msg).join(', ') : data.message;
+        toast(msg, 'error');
+      }
+    } catch {
+      toast('Update failed.', 'error');
+    }
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+  function esc(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Init ───────────────────────────────────────────────────────────────────
+  checkStatus();
+  loadBooks();
+  document.getElementById('search-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') loadBooks();
+  });
+</script>
+</body>
+</html>
